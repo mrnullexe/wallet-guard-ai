@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Transparent Solana community airdrop. Connect your wallet and check campaign eligibility.">
+  <title>SOL DROP — Community Airdrop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header><a class="brand" href="#"><span class="brand-icon">◎</span><span>SOL<span class="violet">DROP</span><small>COMMUNITY AIRDROP</small></span></a><div class="header-actions"><span class="network"><i></i><b id="network">LOADING</b></span><button id="safety-toggle" class="quiet">Safety</button><button id="connect" class="wallet-btn">Connect wallet</button></div></header>
+<main>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">✦ &nbsp; COMMUNITY REWARDS · SOLANA</div><h1>A little SOL.<br><span>A lot of community.</span></h1><p>We're celebrating the Solana community with a transparent SOL giveaway. Connect your wallet, check campaign availability and claim if eligible.</p><button id="hero-action" class="primary">Connect wallet to continue <b>↗</b></button><div class="micro">♧ &nbsp; No seed phrase. No transaction approval. No hidden transfers.</div><div class="trust"><span>✓ Non-custodial</span><span>✓ Clear consent</span><span>✓ On-chain proof</span></div></div><div class="coin-stage"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="coin"><b>◎</b><small>SOLANA</small></div><div class="float float-top">✧ &nbsp; Community drop <small>Solana ecosystem</small></div><div class="float float-bottom"><i></i><span id="campaign-state">Campaign preview<small>Claims currently paused</small></span></div></div></section>
+<section class="stats"><div><small>CAMPAIGN REWARD</small><b id="amount">— <em>SOL</em></b><span>Per eligible wallet</span></div><div><small>NETWORK</small><b id="network-name">Loading</b><span id="network-desc">Solana network</span></div><div><small>CAMPAIGN STATUS</small><b id="campaign-status" class="muted">Preview</b><span id="campaign-desc">Claims are paused</span></div></section>
+<section class="grid"><article class="claim-card"><div class="kicker">YOUR AIRDROP</div><h2>Claim your SOL</h2><p class="sub">Connect your Solana wallet to check whether this address can participate in the current campaign.</p><div class="wallet-box"><div class="wallet-symbol">◈</div><div class="wallet-info"><b id="wallet-state">No wallet connected</b><small id="wallet-address">Phantom wallet recommended</small></div><span id="wallet-tag">WAITING</span></div><div id="notice" class="notice hidden" role="status"></div><div id="claim-result" class="claim-result hidden"></div><button id="claim" class="claim-btn">Connect wallet <b>↗</b></button><div class="signature-note">♧ &nbsp; Wallet signature verifies ownership only. It cannot move SOL or approve a transfer.</div></article>
+<aside class="how-card"><div class="kicker">SIMPLE & TRANSPARENT</div><h3>How it works</h3><div class="step"><b>01</b><div><strong>Connect your wallet</strong><p>Approve a standard connection request from your wallet.</p></div></div><div class="step"><b>02</b><div><strong>Verify ownership</strong><p>Sign a readable message. This is not a blockchain transaction.</p></div></div><div class="step"><b>03</b><div><strong>Receive SOL if eligible</strong><p>The campaign treasury sends the advertised amount. Verify it on Solana Explorer.</p></div></div></aside></section>
+<section id="safety" class="safety hidden"><b>YOUR WALLET STAYS YOURS</b><p>We never ask for a recovery phrase or private key. The ownership signature is a message signature, not a transaction. This site never asks you to send SOL, approve a token, or delegate wallet authority to receive a reward.</p></section>
+<div class="disclaimer">ⓘ &nbsp; Rewards are subject to campaign availability and eligibility. A connected wallet is not guaranteed a payout. Verify the campaign operator and treasury address before participating. Never share your recovery phrase.</div>
+</main><footer><span>◎ SOL DROP <small>COMMUNITY AIRDROP PORTAL</small></span><span>Transparent Solana rewards · <a href="https://explorer.solana.com/" target="_blank" rel="noreferrer">Solana Explorer ↗</a></span></footer>
+<script src="/app.js" defer></script>
+</body></html>
