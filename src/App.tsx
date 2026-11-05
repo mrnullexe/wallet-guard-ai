@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, CircleHelp, Clipboard, ExternalLink, Eye, FileSearch, Fingerprint, Github, LockKeyhole, Network, Search, Shield, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
-import { Interface, isAddress } from "ethers";
+import { BrowserProvider, formatEther, Interface, isAddress } from "ethers";
 
 type Finding = { level: "critical" | "high" | "medium" | "low" | "info"; title: string; detail: string };
 type ScanResult = { score: number; verdict: string; findings: Finding[]; selector: string; method: string };
@@ -54,6 +54,17 @@ function inspect(input: { to: string; data: string; value: string; chain: string
 }
 
 const demoData = "0x095ea7b3000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+type Eip1193Provider = {
+  request(args: { method: string; params?: unknown[] | object }): Promise<unknown>;
+  on?: (event: string, handler: (...args: unknown[]) => void) => void;
+  removeListener?: (event: string, handler: (...args: unknown[]) => void) => void;
+};
+declare global {
+  interface Window { ethereum?: Eip1193Provider; }
+}
+type WalletState = { address: string; chainId: number; balance: string; connector: string };
+const CHAIN_NAMES: Record<number, string> = { 1: "Ethereum", 56: "BNB Chain", 137: "Polygon", 42161: "Arbitrum", 8453: "Base", 10: "Optimism", 11155111: "Sepolia" };
+
 
 export default function App() {
   const [network, setNetwork] = useState("Ethereum");
@@ -65,6 +76,46 @@ export default function App() {
   const [, setCopied] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [history, setHistory] = useState<{ method: string; verdict: string; time: string }[]>([]);
+  const [wallet, setWallet] = useState<WalletState | null>(null);
+  const [walletError, setWalletError] = useState("");
+  const [connecting, setConnecting] = useState(false);
+  const refreshWallet = async (provider = window.ethereum) => {
+    if (!provider) return;
+    const accounts = await provider.request({ method: "eth_accounts" }) as string[];
+    if (!accounts?.length) { setWallet(null); return; }
+    const browserProvider = new BrowserProvider(provider as never);
+    const networkInfo = await browserProvider.getNetwork();
+    const address = accounts[0];
+    const [balance, connectorName] = await Promise.all([
+      browserProvider.getBalance(address),
+      Promise.resolve("Browser wallet"),
+    ]);
+    setWallet({ address, chainId: Number(networkInfo.chainId), balance: Number(formatEther(balance)).toFixed(5), connector: connectorName });
+  };
+  const connectWallet = async () => {
+    if (!window.ethereum) { setWalletError("No injected wallet found. Install MetaMask, Rabby or Coinbase Wallet, then try again."); return; }
+    setConnecting(true); setWalletError("");
+    try {
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      await refreshWallet(window.ethereum);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Wallet connection was not completed.";
+      setWalletError(message);
+    } finally { setConnecting(false); }
+  };
+  const disconnectWallet = () => { setWallet(null); setWalletError("Disconnected in this app. To revoke this site's wallet permission, use your wallet's connected-sites settings."); };
+  useEffect(() => {
+    if (!window.ethereum) return;
+    const onAccountsChanged = () => { void refreshWallet(); };
+    const onChainChanged = () => { void refreshWallet(); };
+    window.ethereum.on?.("accountsChanged", onAccountsChanged);
+    window.ethereum.on?.("chainChanged", onChainChanged);
+    return () => {
+      window.ethereum?.removeListener?.("accountsChanged", onAccountsChanged);
+      window.ethereum?.removeListener?.("chainChanged", onChainChanged);
+    };
+  }, []);
+
   const scan = () => {
     const next = inspect({ to, data, value, chain: network });
     setResult(next);
@@ -83,14 +134,14 @@ export default function App() {
       <div className="sidebar-bottom"><div className="status-card"><span className="pulse"/><div><b>Local analysis active</b><small>No wallet connected</small></div></div><div className="side-foot"><Shield size={14}/> Your inputs stay in this browser</div></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div className="breadcrumb">Security <span>/</span> <b>{active === "scanner" ? "Transaction scanner" : active === "approvals" ? "Approval safety" : "Scan activity"}</b></div><div className="top-actions"><span className="network-pill"><span className="network-icon"/> EVM ANALYSIS</span><button className="icon-btn" onClick={() => setShowGuide(v => !v)} title="Safety guide"><CircleHelp size={18}/></button><a className="github-link" href="https://github.com/syedtayyabdev01/wallet-guard-ai" target="_blank" rel="noreferrer"><Github size={16}/> Repo <ExternalLink size={12}/></a></div></header>
+      <header className="topbar"><div className="breadcrumb">Security <span>/</span> <b>{active === "scanner" ? "Transaction scanner" : active === "approvals" ? "Approval safety" : "Scan activity"}</b></div><div className="top-actions"><button className={wallet ? "wallet-connect connected" : "wallet-connect"} onClick={wallet ? disconnectWallet : connectWallet} disabled={connecting}>{wallet ? <><Wallet size={15}/> {wallet.address.slice(0,6)}…{wallet.address.slice(-4)} <span className="wallet-action">Disconnect</span></> : <><Wallet size={15}/> {connecting ? "Connecting…" : "Connect wallet"}</>}</button><span className="network-pill"><span className="network-icon"/> EVM ANALYSIS</span><button className="icon-btn" onClick={() => setShowGuide(v => !v)} title="Safety guide"><CircleHelp size={18}/></button><a className="github-link" href="https://github.com/syedtayyabdev01/wallet-guard-ai" target="_blank" rel="noreferrer"><Github size={16}/> Repo <ExternalLink size={12}/></a></div></header>
       <div className="content">
         <div className="page-heading"><div><div className="eyebrow"><Sparkles size={13}/> WALLET DEFENSE CENTER</div><h1>Transaction <span>intelligence.</span></h1><p>Inspect what a smart contract call is asking your wallet to do — before you sign.</p></div><div className="heading-shield"><ShieldCheck size={29}/><span>DEFENSE MODE</span></div></div>
-        {showGuide && <div className="guide-banner"><div className="guide-icon"><BookOpen size={19}/></div><div><b>{active === "approvals" ? "Approval safety checklist" : "A safer signing habit"}</b><p>Never share your seed phrase. Verify the contract address on an official source. Treat unlimited approvals and unknown signatures as high risk. Revoke allowances you no longer need using a trusted wallet or explorer.</p></div><button onClick={() => setShowGuide(false)}><X size={16}/></button></div>}
+        {walletError && <div className="wallet-message"><span>{walletError}</span><button onClick={() => setWalletError("")}><X size={14}/></button></div>}{wallet && <div className="wallet-message success"><span>Connected {wallet.address} · {CHAIN_NAMES[wallet.chainId] || `Chain ${wallet.chainId}`} · {wallet.balance} native token. This app only reads account and balance data; it cannot sign or move funds.</span><button onClick={disconnectWallet}>Disconnect</button></div>}{showGuide && <div className="guide-banner"><div className="guide-icon"><BookOpen size={19}/></div><div><b>{active === "approvals" ? "Approval safety checklist" : "A safer signing habit"}</b><p>Never share your seed phrase. Verify the contract address on an official source. Treat unlimited approvals and unknown signatures as high risk. Revoke allowances you no longer need using a trusted wallet or explorer.</p></div><button onClick={() => setShowGuide(false)}><X size={16}/></button></div>}
         <div className="metric-grid">
           <div className="metric-card"><div className="metric-top"><span>SCANS THIS SESSION</span><Activity size={16}/></div><strong>{stats.scans.toString().padStart(2,"0")}</strong><small><span className="green-text"><ArrowUpRight size={13}/> Live session</span> · local only</small></div>
           <div className="metric-card"><div className="metric-top"><span>RISK ALERTS</span><AlertTriangle size={16}/></div><strong>{stats.alerts.toString().padStart(2,"0")}</strong><small>High and caution findings</small></div>
-          <div className="metric-card"><div className="metric-top"><span>WALLET CONNECTION</span><Wallet size={16}/></div><strong className="metric-status">Not connected</strong><small><span className="neutral-dot"/> Scanner works without a wallet</small></div>
+          <div className="metric-card"><div className="metric-top"><span>WALLET CONNECTION</span><Wallet size={16}/></div><strong className="metric-status">{wallet ? "Connected" : "Not connected"}</strong><small>{wallet ? `${CHAIN_NAMES[wallet.chainId] || `Chain ${wallet.chainId}`} · ${wallet.balance} native` : "Read-only account access"}</small></div>
           <div className="metric-card"><div className="metric-top"><span>PROTECTION MODE</span><Fingerprint size={16}/></div><strong className="metric-status green-text">Read-only</strong><small>No signing · no transfers</small></div>
         </div>
         {active === "activity" ? <section className="panel activity-panel"><div className="panel-title"><div><span className="eyebrow">LOCAL SESSION</span><h2>Recent scans</h2></div><button className="text-button" onClick={() => setHistory([])}>Clear history</button></div>{history.length ? history.map((item,i)=><div className="history-row" key={i}><div className="history-icon"><FileSearch size={16}/></div><div className="history-main"><b>{item.method}</b><small>{item.time}</small></div><span className="history-verdict">{item.verdict}</span></div>) : <div className="empty-state"><Activity size={25}/><b>No scans yet</b><span>Your local scan history will appear here.</span></div>}</section> : <div className="work-grid">
