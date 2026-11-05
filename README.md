@@ -8,7 +8,7 @@ A defensive, browser-local EVM transaction inspection interface. The first relea
 - Decoding for common ERC-20 / ERC-721 patterns: `approve`, `increaseAllowance`, `setApprovalForAll`, `permit`, and `transferFrom`.
 - Heuristic warnings for very large approvals, collection-wide NFT approvals, malformed input, and unknown methods.
 - Session-only scan history and a simple risk indicator.
-- No wallet connection, private-key handling, transaction signing, or fund movement.
+- Optional injected-wallet connection (MetaMask, Rabby, Coinbase Wallet and compatible EIP-1193 wallets) for read-only account and native-balance context.\n- Account and chain change listeners; disconnect control for this app session.\n- No private-key handling, transaction signing, approvals, or fund movement.
 
 ## Run locally
 
@@ -41,3 +41,4 @@ Never enter a seed phrase or private key into this application. Verify contract 
 3. Add unit tests for calldata decoding and risk classification.
 4. Add optional wallet connection only for read-only account context, with no signing capability.
 5. Add reproducible threat-pattern fixtures and CI security checks.
+\n\n## Wallet connection safety\n\nThe connect button requests account access through the browser wallet and reads the selected address, chain ID and native balance. It does not request signatures, token approvals, chain switching, or transaction submission. The app's Disconnect control clears its local session state; use the wallet's connected-sites settings to revoke the browser site's permission. WalletConnect is not enabled until a project ID is configured.\n
