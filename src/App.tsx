@@ -70,7 +70,7 @@ export default function App() {
     setResult(next);
     setHistory(old => [{ method: next.method, verdict: next.verdict, time: new Date().toLocaleTimeString() }, ...old].slice(0, 5));
   };
-  const riskColor = result?.score !== undefined && result.score < 40 ? "red" : result?.score !== undefined && result.score < 75 ? "amber" : "green";
+  const riskColor = result?.verdict === "High risk" ? "red" : result?.verdict === "Caution" || result?.verdict === "Needs review" ? "amber" : "green";
   const stats = useMemo(() => ({ scans: history.length, alerts: history.filter(x => x.verdict === "High risk" || x.verdict === "Caution").length }), [history]);
   const copy = async (text: string) => { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1500); };
   return <div className="app-shell">
