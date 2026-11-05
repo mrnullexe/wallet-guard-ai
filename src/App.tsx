@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, CircleHelp, Clipboard, ExternalLink, Eye, FileSearch, Fingerprint, Gauge, Github, LockKeyhole, Network, Search, Shield, ShieldAlert, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
-import { Interface, isAddress, getAddress } from "ethers";
+import { Activity, AlertTriangle, ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, CircleHelp, Clipboard, ExternalLink, Eye, FileSearch, Fingerprint, Github, LockKeyhole, Network, Search, Shield, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
+import { Interface, isAddress } from "ethers";
 
 type Finding = { level: "critical" | "high" | "medium" | "low" | "info"; title: string; detail: string };
 type ScanResult = { score: number; verdict: string; findings: Finding[]; selector: string; method: string };
@@ -54,7 +54,6 @@ function inspect(input: { to: string; data: string; value: string; chain: string
 }
 
 const demoData = "0x095ea7b3000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
-function short(value: string) { return value.length > 18 ? value.slice(0, 10) + "…" + value.slice(-6) : value; }
 
 export default function App() {
   const [network, setNetwork] = useState("Ethereum");
@@ -63,7 +62,7 @@ export default function App() {
   const [value, setValue] = useState("0");
   const [result, setResult] = useState<ScanResult | null>(null);
   const [active, setActive] = useState("scanner");
-  const [copied, setCopied] = useState(false);
+  const [, setCopied] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [history, setHistory] = useState<{ method: string; verdict: string; time: string }[]>([]);
   const scan = () => {
