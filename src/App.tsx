@@ -79,6 +79,7 @@ export default function App() {
   const [wallet, setWallet] = useState<WalletState | null>(null);
   const [walletError, setWalletError] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [demoScan, setDemoScan] = useState(false);
   const refreshWallet = async (provider = window.ethereum) => {
     if (!provider) return;
     const accounts = await provider.request({ method: "eth_accounts" }) as string[];
@@ -138,6 +139,24 @@ export default function App() {
       <div className="content">
         <div className="page-heading"><div><div className="eyebrow"><Sparkles size={13}/> WALLET DEFENSE CENTER</div><h1>Transaction <span>intelligence.</span></h1><p>Inspect what a smart contract call is asking your wallet to do — before you sign.</p></div><div className="heading-shield"><ShieldCheck size={29}/><span>DEFENSE MODE</span></div></div>
         {walletError && <div className="wallet-message"><span>{walletError}</span><button onClick={() => setWalletError("")}><X size={14}/></button></div>}{wallet && <div className="wallet-message success"><span>Connected {wallet.address} · {CHAIN_NAMES[wallet.chainId] || `Chain ${wallet.chainId}`} · {wallet.balance} native token. This app only reads account and balance data; it cannot sign or move funds.</span><button onClick={disconnectWallet}>Disconnect</button></div>}{showGuide && <div className="guide-banner"><div className="guide-icon"><BookOpen size={19}/></div><div><b>{active === "approvals" ? "Approval safety checklist" : "A safer signing habit"}</b><p>Never share your seed phrase. Verify the contract address on an official source. Treat unlimited approvals and unknown signatures as high risk. Revoke allowances you no longer need using a trusted wallet or explorer.</p></div><button onClick={() => setShowGuide(false)}><X size={16}/></button></div>}
+
+        <section className="demo-scan-panel">
+          <div className="demo-scan-copy">
+            <span className="demo-label"><Sparkles size={12}/> TRANSPARENT DEMO MODE</span>
+            <b>Preview a sample wallet scan</b>
+            <p>This is illustrative sample data only. It does not scan a visitor’s wallet, request permissions, or represent real holdings.</p>
+          </div>
+          <button className="demo-scan-btn" onClick={() => setDemoScan(v => !v)}>{demoScan ? "Hide demo results" : "Run sample scan"}</button>
+          {demoScan && <div className="demo-results">
+            <div className="demo-result-head"><b>Sample portfolio · simulated</b><span>NOT LIVE WALLET DATA</span></div>
+            <div className="demo-token-grid">
+              <div><small>ETHEREUM · ETH</small><b>1.284 ETH</b><span>Example holding</span></div>
+              <div><small>USD COIN · USDC</small><b>420.00 USDC</b><span>Example holding</span></div>
+              <div><small>WRAPPED BITCOIN · WBTC</small><b>0.015 WBTC</b><span>Example holding</span></div>
+            </div>
+            <p className="demo-disclaimer">Simulation complete. Connect your wallet to view only the public account and native balance data your wallet exposes.</p>
+          </div>}
+        </section>
         <div className="metric-grid">
           <div className="metric-card"><div className="metric-top"><span>SCANS THIS SESSION</span><Activity size={16}/></div><strong>{stats.scans.toString().padStart(2,"0")}</strong><small><span className="green-text"><ArrowUpRight size={13}/> Live session</span> · local only</small></div>
           <div className="metric-card"><div className="metric-top"><span>RISK ALERTS</span><AlertTriangle size={16}/></div><strong>{stats.alerts.toString().padStart(2,"0")}</strong><small>High and caution findings</small></div>
