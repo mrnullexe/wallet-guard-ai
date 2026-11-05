@@ -53,7 +53,7 @@ async function claim() {
   try {
     const challenge = await post("/api/challenge",{address});
     const signed = await wallet.signMessage(new TextEncoder().encode(challenge.message),"utf8");
-    const result = await post("/api/claim",{address,signature:base64(signed.signature)});
+    const result = await post("/api/claim",{address,message:challenge.message,nonce:challenge.nonce,issuedAt:challenge.issuedAt,token:challenge.token,signature:base64(signed.signature)});
     notify(result.message || "Claim request completed.",true);
     const explorer = result.signature ? `https://explorer.solana.com/tx/${result.signature}?cluster=${result.network}` : "";
     $("claim-result").className = "claim-result";
