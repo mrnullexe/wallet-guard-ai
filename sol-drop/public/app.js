@@ -17,6 +17,7 @@ async function loadStatus() {
     $("campaign-status").className = campaign.active ? "green" : "muted";
     $("campaign-desc").textContent = campaign.active ? "Claims are enabled" : "Claims are currently paused";
     $("campaign-state").innerHTML = campaign.active ? "Campaign open<small>Check your eligibility</small>" : "Campaign preview<small>Claims currently paused</small>";
+    $("treasury-address").textContent = campaign.treasury || "Not configured";
     updateButtons();
   } catch { notify("Airdrop API is offline. Start the Node.js server and reload this page."); }
 }
