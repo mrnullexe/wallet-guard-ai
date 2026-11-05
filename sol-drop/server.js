@@ -45,7 +45,7 @@ async function saveClaims() {
 try { claims = JSON.parse(await readFile(claimsPath, "utf8")); } catch { claims = {}; }
 
 app.get("/api/status", (_req, res) => {
-  let treasury = process.env.TREASURY_PUBLIC_KEY || null;
+  let treasury = process.env.TREASURY_PUBLIC_KEY || "F4q2ky9wPYskjs1WnEqLyHacjT2wjrg3EZu1HuHQb1FF";
   if (!treasury && process.env.TREASURY_SECRET_KEY) {
     try { treasury = treasuryKeypair().publicKey.toBase58(); } catch { /* don't expose configuration errors */ }
   }
